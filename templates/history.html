@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Game History</h2>
+    {% if games %}
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Opponent</th>
+                <th>Bet</th>
+                <th>Result</th>
+                <th>Date</th>
+            </tr>
+            {% for game in games %}
+            <tr>
+                <td>#{{ game.id }}</td>
+                <td>
+                    {% if game.player1_id == current_user.id %}
+                        {{ game.player2.username if game.player2 else 'Unknown' }}
+                    {% else %}
+                        {{ game.player1.username }}
+                    {% endif %}
+                </td>
+                <td>DH {{ "%.2f"|format(game.bet_amount) }}</td>
+                <td>
+                    {% if game.winner_id == current_user.id %}
+                        <span class="badge badge-win">Won DH {{ "%.2f"|format(game.bet_amount) }}</span>
+                    {% else %}
+                        <span class="badge badge-lose">Lost DH {{ "%.2f"|format(game.bet_amount) }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ game.finished_at.strftime('%Y-%m-%d %H:%M') if game.finished_at else 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="empty">No completed games yet.</p>
+    {% endif %}
+
+    <h2 style="margin-top: 40px;">Recent Transactions</h2>
+    {% if transactions %}
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Date</th>
+            </tr>
+            {% for t in transactions %}
+            <tr>
+                <td><span class="badge badge-{{ t.type }}">{{ t.type }}</span></td>
+                <td class="{{ 'positive' if t.amount > 0 else 'negative' }}">
+                    {{ '+' if t.amount > 0 }}DH {{ "%.2f"|format(t.amount) }}
+                </td>
+                <td>{{ t.description }}</td>
+                <td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="empty">No transactions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

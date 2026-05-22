@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Available Games</h2>
+    {% if games %}
+        <table>
+            <tr>
+                <th>Game ID</th>
+                <th>Creator</th>
+                <th>Bet Amount</th>
+                <th>Action</th>
+            </tr>
+            {% for game in games %}
+            <tr>
+                <td>#{{ game.id }}</td>
+                <td>{{ creators[game.player1_id] }}</td>
+                <td>DH {{ "%.2f"|format(game.bet_amount) }}</td>
+                <td>
+                    <a href="{{ url_for('join_game', game_id=game.id) }}" class="btn-small">Join</a>
+                    {% if game.player1_id == current_user.id %}
+                    <a href="{{ url_for('cancel_game', game_id=game.id) }}" class="btn-small btn-danger">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="empty">No available games right now. <a href="{{ url_for('new_game') }}">Create one!</a></p>
+    {% endif %}
+</div>
+{% endblock %}

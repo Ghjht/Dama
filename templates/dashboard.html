@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h2>Welcome, {{ current_user.first_name or current_user.username }}!</h2>
+        <div class="balance-card">
+            <h3>Your Balance</h3>
+            <p class="amount">DH {{ "%.2f"|format(current_user.balance) }}</p>
+            <div class="balance-actions">
+                <a href="{{ url_for('deposit') }}" class="btn">Deposit</a>
+                <a href="{{ url_for('withdraw') }}" class="btn btn-secondary">Withdraw</a>
+            </div>
+        </div>
+    </div>
+    <div class="quick-actions">
+        <a href="{{ url_for('new_game') }}" class="action-card">
+            <h3>Create Game</h3>
+            <p>Start a new game and set your bet</p>
+        </a>
+        <a href="{{ url_for('available_games') }}" class="action-card">
+            <h3>Join Game</h3>
+            <p>Find opponents to play against</p>
+        </a>
+        <a href="{{ url_for('history') }}" class="action-card">
+            <h3>History</h3>
+            <p>View your past games and transactions</p>
+        </a>
+    </div>
+    <div class="recent-games">
+        <h3>Recent Games</h3>
+        {% if games %}
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Opponent</th>
+                    <th>Bet</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                {% for game in games %}
+                <tr>
+                    <td>#{{ game.id }}</td>
+                    <td>
+                        {% if game.player1_id == current_user.id and game.player2_id %}
+                            {{ game.player2.username }}
+                        {% elif game.player2_id == current_user.id %}
+                            {{ game.player1.username }}
+                        {% else %}
+                            Waiting...
+                        {% endif %}
+                    </td>
+                    <td>DH {{ "%.2f"|format(game.bet_amount) }}</td>
+                    <td>
+                        {% if game.state == 'waiting' %}
+                            <span class="badge badge-warning">Waiting</span>
+                        {% elif game.state == 'playing' %}
+                            <span class="badge badge-info">Playing</span>
+                        {% elif game.state == 'finished' %}
+                            <span class="badge {% if game.winner_id == current_user.id %}badge-win{% else %}badge-lose{% endif %}">
+                                {{ 'Won' if game.winner_id == current_user.id else 'Lost' }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if game.state == 'playing' and current_user.id in (game.player1_id, game.player2_id) %}
+                            <a href="{{ url_for('play_game', game_id=game.id) }}" class="btn-small">Play</a>
+                        {% elif game.state == 'waiting' and game.player1_id == current_user.id %}
+                            <a href="{{ url_for('cancel_game', game_id=game.id) }}" class="btn-small btn-danger">Cancel</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="empty">No games yet. <a href="{{ url_for('new_game') }}">Create one!</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

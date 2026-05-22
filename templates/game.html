@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="game-container">
+    <div class="game-info">
+        <div class="player-info {% if game.current_turn == 1 %}active-turn{% endif %}" id="player1-info">
+            <strong>{{ game.player1.username }}</strong>
+            <span class="piece-indicator piece-red"></span>
+            <span id="player1-label">Player 1</span>
+        </div>
+        <div class="game-details">
+            <h2>Game #{{ game.id }}</h2>
+            <p>Bet: DH {{ "%.2f"|format(game.bet_amount) }}</p>
+            <p id="turn-indicator">Turn: Player 1</p>
+            <p id="game-status"></p>
+            <p id="timer-display" class="timer" style="display:none"></p>
+        </div>
+        <div class="player-info {% if game.current_turn == 2 %}active-turn{% endif %}" id="player2-info">
+            <strong>{{ opponent.username if opponent else 'Waiting...' }}</strong>
+            <span class="piece-indicator piece-black"></span>
+            <span id="player2-label">Player 2</span>
+        </div>
+    </div>
+    <div class="board-wrapper">
+        <div class="board" id="board"></div>
+    </div>
+    {% if game.state == 'waiting' and game.player1_id == current_user.id %}
+    <div class="game-actions">
+        <a href="{{ url_for('cancel_game', game_id=game.id) }}" class="btn btn-danger">Delete Game</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const GAME_ID = {{ game.id }};
+    const CURRENT_USER_ID = {{ current_user.id }};
+    const PLAYER1_ID = {{ game.player1_id }};
+    const PLAYER2_ID = {{ game.player2_id }};
+</script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Admin Panel</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-value">{{ stats.total_users }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Games</h3>
+            <p class="stat-value">{{ stats.total_games }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Deposits</h3>
+            <p class="stat-value">DH {{ "%.2f"|format(stats.total_deposits) }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Commission</h3>
+            <p class="stat-value stat-commission">DH {{ "%.2f"|format(stats.total_commission) }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Balance</h3>
+            <p class="stat-value">DH {{ "%.2f"|format(stats.total_balance) }}</p>
+        </div>
+    </div>
+
+    {% if pending_deposits %}
+    <h3>Pending Deposits</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Amount</th>
+            <th>Reference</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+        {% for d in pending_deposits %}
+        <tr>
+            <td>{{ d.id }}</td>
+            <td>{{ d.user.username }}</td>
+            <td class="positive">DH {{ "%.2f"|format(d.amount) }}</td>
+            <td>{{ d.description }}</td>
+            <td>{{ d.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="action-group">
+                <a href="{{ url_for('admin_confirm_deposit', txn_id=d.id) }}" class="btn-small">Confirm</a>
+                <a href="{{ url_for('admin_reject_deposit', txn_id=d.id) }}" class="btn-small btn-danger">Reject</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if pending_withdrawals %}
+    <h3>Pending Withdrawals</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Amount</th>
+            <th>RIB</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+        {% for w in pending_withdrawals %}
+        <tr>
+            <td>{{ w.id }}</td>
+            <td>{{ w.user.username }}</td>
+            <td class="negative">DH {{ "%.2f"|format(w.amount|abs) }}</td>
+            <td>{{ w.user.rib or 'N/A' }}</td>
+            <td>{{ w.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="action-group">
+                <a href="{{ url_for('admin_confirm_withdrawal', txn_id=w.id) }}" class="btn-small">Confirm</a>
+                <a href="{{ url_for('admin_reject_withdrawal', txn_id=w.id) }}" class="btn-small btn-danger">Reject</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <h3>Users</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Balance</th>
+            <th>Admin</th>
+            <th>Actions</th>
+        </tr>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>DH {{ "%.2f"|format(user.balance) }}</td>
+            <td>{{ 'Yes' if user.is_admin else 'No' }}</td>
+            <td>
+                {% if not user.is_admin %}
+                <form method="POST" action="{{ url_for('admin_adjust_balance', user_id=user.id) }}" class="inline-form">
+                    <input type="number" name="amount" step="0.01" placeholder="+/- amount" required>
+                    <button type="submit" class="btn-small">Adjust</button>
+                </form>
+                <a href="{{ url_for('admin_delete_user', user_id=user.id) }}" class="btn-small btn-danger" onclick="return confirm('Delete this user?')">Delete</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Recent Games</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Player 1</th>
+            <th>Player 2</th>
+            <th>Bet</th>
+            <th>Status</th>
+            <th>Winner</th>
+            <th>Actions</th>
+        </tr>
+        {% for game in games %}
+        <tr>
+            <td>#{{ game.id }}</td>
+            <td>{{ game.player1.username }}</td>
+            <td>{{ game.player2.username if game.player2 else 'Waiting' }}</td>
+            <td>DH {{ "%.2f"|format(game.bet_amount) }}</td>
+            <td>{{ game.state }}</td>
+            <td>{{ game.winner.username if game.winner else 'N/A' }}</td>
+            <td>
+                <a href="{{ url_for('admin_delete_game', game_id=game.id) }}" class="btn-small btn-danger" onclick="return confirm('Delete this game?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Recent Transactions</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Amount</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Date</th>
+        </tr>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.id }}</td>
+            <td>{{ t.user.username }}</td>
+            <td class="{{ 'positive' if t.amount > 0 else 'negative' }}">DH {{ "%.2f"|format(t.amount) }}</td>
+            <td>{{ t.type }}</td>
+            <td>{{ t.description }}</td>
+            <td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

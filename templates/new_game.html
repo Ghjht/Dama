@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-form">
+    <h2>Create New Game</h2>
+    <p class="subtitle">Set your bet amount and wait for an opponent</p>
+    <form method="POST">
+        <div class="form-group">
+            <label>Bet Amount (DH)</label>
+            <input type="number" name="bet_amount" min="1" step="0.01" required>
+            <small>Your balance: DH {{ "%.2f"|format(current_user.balance) }}</small>
+        </div>
+        <div class="form-group">
+            <label>Time per move</label>
+            <select name="time_per_move" class="form-select">
+                <option value="0">No limit</option>
+                <option value="15" selected>15 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="5">5 minutes</option>
+                <option value="3">3 minutes</option>
+                <option value="1">1 minute</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Create Game</button>
+    </form>
+</div>
+{% endblock %}
